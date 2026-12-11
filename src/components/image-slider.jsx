@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import s1 from "../images/s1.webp";
 import s2 from "../images/s2.webp";
 import s3 from "../images/s3.webp";
 import BannerLink from "./BannerLink";
 
-export default function PremiumAutoSlider({ banners = [] }) {
+export default function PremiumAutoSlider({ banners = [], loading = false }) {
 
   const fallbackSlides = [
     {
@@ -19,9 +19,16 @@ export default function PremiumAutoSlider({ banners = [] }) {
     },
   ];
 
-  const slides = banners.length ? banners : fallbackSlides;
+  const slides = banners.length ? banners : loading ? [] : fallbackSlides;
 
   const [active, setActive] = useState(0);
+
+  // download only the visible slide and the next one
+  const seen = useRef(new Set());
+  if (slides.length) {
+    seen.current.add(active % slides.length);
+    seen.current.add((active + 1) % slides.length);
+  }
   // Phones: 2:1 mobile images (Admin → Banners → Image slider → Mobile image) once EVERY
   // slide has one; until then the strip stays hidden on phones (too thin). CSS in imageFrames.css.
   const mobileBanners = banners.length > 0 && banners.every((b) => b.mobileImage);
@@ -41,6 +48,8 @@ export default function PremiumAutoSlider({ banners = [] }) {
 
       <div className="hw-image-slider-track">
 
+        {!slides.length && <div className="hw-img-loading" aria-hidden="true" />}
+
         {slides.map((slide, index) => (
           <div
             key={index}
@@ -49,13 +58,15 @@ export default function PremiumAutoSlider({ banners = [] }) {
             }`}
           >
             <BannerLink link={slide.link} label={slide.title} className="hw-image-slide-link">
-              <picture>
-                {mobileBanners && <source media="(max-width: 768px)" srcSet={slide.mobileImage} />}
-                <img
-                  src={slide.image}
-                  alt={slide.title || "Property Banner"}
-                />
-              </picture>
+              {seen.current.has(index) && (
+                <picture>
+                  {mobileBanners && <source media="(max-width: 768px)" srcSet={slide.mobileImage} />}
+                  <img
+                    src={slide.image}
+                    alt={slide.title || "Property Banner"}
+                  />
+                </picture>
+              )}
             </BannerLink>
           </div>
         ))}

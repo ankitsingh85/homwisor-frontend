@@ -207,3 +207,22 @@
   .pd-hero { aspect-ratio: auto !important; height: max(460px, calc(100svh - 120px)) !important; min-height: 0 !important; }
   .pd-hero .pd-hero-bg, .pd-hero.has-banner .pd-hero-bg { object-fit: cover !important; object-position: center !important; }
 }
+
+/* ---------- placeholders while images load ---------- */
+.hw-img-loading {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #ece9e2 40%, #f7f5f0 50%, #ece9e2 60%) 0 0 / 300% 100%;
+  animation: hw-shimmer 1.4s linear infinite;
+}
+@keyframes hw-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+/* soft box behind photos until they arrive */
+.hw-trending-image,
+.search-property-image,
+.hw-branded-main-image,
+.hw-festival-card-image,
+.hw-location-card,
+.featured-image,
+.blog-card-image {
+  background-color: #ece9e2;
+}

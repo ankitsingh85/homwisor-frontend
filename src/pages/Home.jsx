@@ -42,6 +42,15 @@ export default function Home(){
     API.get('/features/headings').then((r) => setHeadings(mergeHeadings(r.data?.sections))).catch(() => {})
   }, [])
   const [loading, setLoading] = useState(true)
+  const [bannersLoading, setBannersLoading] = useState(true)
+
+  // banners are fetched on their own so they show without waiting for the rest of the page
+  useEffect(() => {
+    API.get('/banners')
+      .then((r) => setBanners(r.data))
+      .catch((e) => console.error(e))
+      .finally(() => setBannersLoading(false))
+  }, [])
 
   useEffect(() => {
 
@@ -50,7 +59,6 @@ export default function Home(){
       try{
 
         const [
-          b,
           p,
           l,
           o,
@@ -60,8 +68,6 @@ export default function Home(){
           bf,
           dv
         ] = await Promise.all([
-
-          API.get('/banners'),
 
           API.get('/properties'),
 
@@ -87,8 +93,6 @@ export default function Home(){
             .catch(() => ({ data: {} }))
 
         ])
-
-        setBanners(b.data)
 
         // homepage sections are Gurugram/India — Dubai listings live on the Dubai page only
         setProperties((p.data || []).filter((x) => x.category !== 'dubai' && String(x.city || '').trim().toLowerCase() !== 'dubai'))
@@ -725,8 +729,7 @@ export default function Home(){
                     overflow: 'hidden'
                   }}
                 >
-                  <img
-                    src={b.img}
+                  <img loading="lazy" decoding="async" src={b.img}
                     alt={b.name}
                     style={{
                       width: '100%',
@@ -780,6 +783,7 @@ export default function Home(){
 
         <Hero
           banners={withLinks(banners.hero)}
+          loading={bannersLoading}
         />
 
 
@@ -798,6 +802,7 @@ export default function Home(){
 <section className="hw-new-premium-slider">
   <PremiumAutoSlider
     banners={withLinks(banners.slider)}
+    loading={bannersLoading}
   />
 </section>
 
@@ -1198,8 +1203,7 @@ export default function Home(){
                   overflow: 'hidden'
                 }}
               >
-                <img
-                  src={c.image}
+                <img loading="lazy" decoding="async" src={c.image}
                   alt={c.title}
                   style={{
                     width: '100%',

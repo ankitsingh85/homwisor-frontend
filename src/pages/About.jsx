@@ -3,10 +3,10 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import API from "../utils/api";
 import TestimonialCards, { FALLBACK_TESTIMONIALS } from "../components/TestimonialCards";
-import leader1 from "../images/test1.png";
-import leader2 from "../images/test2.png";
-import leader3 from "../images/test3.png";
-import leader4 from "../images/test4.png";
+import leader1 from "../images/test1.webp";
+import leader2 from "../images/test2.webp";
+import leader3 from "../images/test3.webp";
+import leader4 from "../images/test4.webp";
 
 const GOLD = "#D4AF37";
 const GOLD_DARK = "#9A7418";

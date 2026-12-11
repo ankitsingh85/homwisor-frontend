@@ -1,17 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import BannerLink from "./BannerLink";
-import bn1 from "../images/bn1.png";
-import bn2 from "../images/bn2.png";
+import bn1 from "../images/bn1.webp";
+import bn2 from "../images/bn2.webp";
 
-export default function Hero({ banners = [] }) {
+export default function Hero({ banners = [], loading = false }) {
   const [idx, setIdx] = useState(0);
 
+  // built-in banners only when there are none to show — not while they're still loading
   const hero = banners.length
     ? banners
-    : [
-        { image: bn2 },
-        { image: bn1 },
-      ];
+    : loading
+      ? []
+      : [
+          { image: bn2 },
+          { image: bn1 },
+        ];
+
+  // download only the visible slide and the next one; the rest load when their turn comes
+  const seen = useRef(new Set());
+  if (hero.length) {
+    seen.current.add(idx % hero.length);
+    seen.current.add((idx + 1) % hero.length);
+  }
 
   // Phones always show a 2:1 banner (sizes in imageFrames.css): the banner's mobile image
   // (Admin → Banners → Mobile image) when it has one, else the wide banner shown whole
@@ -44,6 +54,8 @@ export default function Hero({ banners = [] }) {
       {/* BACKGROUND */}
       <div className="hw-slides">
 
+        {!hero.length && <div className="hw-img-loading" aria-hidden="true" />}
+
         {hero.map((banner, index) => (
           <div
             key={index}
@@ -54,15 +66,20 @@ export default function Hero({ banners = [] }) {
             }${banner.mobileImage ? "" : " hw-slide-nomobile"}`}
           >
             <BannerLink link={banner.link} label={banner.title} className="hw-slide-link">
-              {/* phones, no mobile image: blurred copy fills the 2:1 frame behind the whole banner */}
-              {!banner.mobileImage && <span className="hw-m-blur" aria-hidden="true" style={{ backgroundImage: `url("${banner.image}")` }} />}
-              <picture>
-                {banner.mobileImage && <source media="(max-width: 768px)" srcSet={banner.mobileImage} />}
-                <img
-                  src={banner.image}
-                  alt={banner.title || "Premium Property"}
-                />
-              </picture>
+              {seen.current.has(index) && (
+                <>
+                  {/* phones, no mobile image: blurred copy fills the 2:1 frame behind the whole banner */}
+                  {!banner.mobileImage && <span className="hw-m-blur" aria-hidden="true" style={{ backgroundImage: `url("${banner.image}")` }} />}
+                  <picture>
+                    {banner.mobileImage && <source media="(max-width: 768px)" srcSet={banner.mobileImage} />}
+                    <img
+                      src={banner.image}
+                      alt={banner.title || "Premium Property"}
+                      fetchpriority={index === 0 ? "high" : "low"}
+                    />
+                  </picture>
+                </>
+              )}
             </BannerLink>
           </div>
         ))}

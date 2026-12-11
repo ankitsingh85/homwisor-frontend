@@ -405,6 +405,7 @@ export default function TrendingProjects({
             <picture>
               {ad.mobileImage && <source media="(max-width: 768px)" srcSet={ad.mobileImage} />}
               <img
+                loading="lazy"
                 src={ad.image}
                 alt={ad.title || "Homwisor Advertisement"}
               />
@@ -1876,7 +1877,7 @@ export default function TrendingProjects({
                   
                 <div className="hw-branded-visual">
                   <div className="hw-branded-main-image">
-                    <img src={bf.main.image} alt={bf.main.title} />
+                    <img loading="lazy" decoding="async" src={bf.main.image} alt={bf.main.title} />
 
                     <div className="hw-branded-image-card">
                       <div>
@@ -1891,7 +1892,7 @@ export default function TrendingProjects({
 
                   <BannerLink link={currentPropertyLink(bf.side.link, properties)} label={bf.side.brand || "Branded residence"} className="hw-branded-side-link">
                   <div className="hw-branded-side-card">
-                    <img src={bf.side.image} alt={bf.side.brand || "Luxury branded residence"} />
+                    <img loading="lazy" decoding="async" src={bf.side.image} alt={bf.side.brand || "Luxury branded residence"} />
                     {(bf.side.brand || bf.side.footer || bf.side.location) && (
                       <>
                         <div className="hw-branded-side-overlay" />

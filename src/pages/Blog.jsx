@@ -168,8 +168,7 @@ export default function Blog() {
                       to={blogUrl(slug)}
                       className="blog-card-image"
                     >
-                      <img
-                        src={post.image}
+                      <img loading="lazy" decoding="async" src={post.image}
                         alt={post.title}
                       />
 
